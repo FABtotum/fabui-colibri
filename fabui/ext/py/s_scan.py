@@ -275,6 +275,15 @@ class SweepScan(GCodePusher):
         # clear bigtemp folder 
         clear_big_temp()
         
+        # clear_big_temp() also removes self.scan_dir (the "images" folder used
+        # to store per-slice photos), but nothing recreates it afterwards.
+        # Without this, take_a_picture() fails with IOError ("No such file or
+        # directory"), silently killing the capture thread and leaving the scan
+        # hung with the serial port unresponsive (seen as repeated
+        # "Command aborted. [M105]").
+        if not os.path.exists(self.scan_dir):
+            os.makedirs(self.scan_dir)
+
         self.trace( _("Initializing scan") )
         
         self.prepare_task(task_id, task_type='scan', task_controller='scan')
