@@ -260,8 +260,14 @@ endif
 #	$(FAKEROOT_ENV) cp $(OS_FILES_DIR)/colibri/meta/postpone.sh $(BDATA_DIR)$(METADATA_PATH)/postpone.sh
 
 #	Minify
+#	The bundled matthiasmullie/minify (third-party, vendored) is not
+#	compatible with PHP 8 (TypeError in CSS.php). The leading "-" makes
+#	this step non-fatal: the app already falls back to loading individual,
+#	unminified JS/CSS files at runtime when mandatory.js/mandatory.css are
+#	missing (see application/views/layout/*/scripts.php), so this only
+#	costs a few extra HTTP requests per page load, nothing functional.
 	sed -e "s@/var/log/fabui/@./temp@" -i $(BDATA_DIR)/usr/share/fabui/application/config/config.php
-	$(FAKEROOT_ENV) php $(BDATA_DIR)/usr/share/fabui/index.php control minify
+	-$(FAKEROOT_ENV) php $(BDATA_DIR)/usr/share/fabui/index.php control minify
 	sed -e "s@./temp@/var/log/fabui/@" -i $(BDATA_DIR)/usr/share/fabui/application/config/config.php
 # 	Create a stamp file
 	touch $@
